@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>GuardianLine - Call Summary</title>
+  <link rel="stylesheet" href="../styles/global.css">
+  <style>
+    body { background: var(--color-bg); }
+
+    .summary-screen {
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      background: linear-gradient(180deg, #FFF8F0 0%, #FFF1E6 100%);
+      padding-bottom: calc(32px + var(--safe-bottom));
+    }
+
+    /* Success header */
+    .summary-header {
+      text-align: center;
+      padding: 24px 24px 32px;
+    }
+
+    .summary-check {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #48BB78, #38A169);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      box-shadow: 0 4px 16px rgba(56, 161, 105, 0.3);
+    }
+
+    .summary-header h1 {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--color-text);
+      margin-bottom: 4px;
+    }
+
+    .summary-header p {
+      font-size: 16px;
+      color: var(--color-text-light);
+    }
+
+    .summary-body {
+      padding: 0 20px;
+    }
+
+    /* Call info card */
+    .call-info-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .call-info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+    }
+
+    .call-info-row:not(:last-child) {
+      border-bottom: 1px solid var(--color-border-light);
+    }
+
+    .call-info-label {
+      font-size: 15px;
+      color: var(--color-text-light);
+    }
+
+    .call-info-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Guardian mini card */
+    .guardian-mini {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: white;
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .guardian-mini-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4A90D9, #2B6CB0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .guardian-mini-info h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 2px;
+    }
+
+    .guardian-mini-info p {
+      font-size: 13px;
+      color: var(--color-text-light);
+    }
+
+    .guardian-mini-badge {
+      margin-left: auto;
+      display: flex;
+      gap: 4px;
+    }
+
+    .star { color: #F6AD55; font-size: 14px; }
+
+    /* AI Summary */
+    .ai-summary {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .ai-summary-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ai-summary-header .ai-badge {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .ai-summary-header span {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .ai-summary p {
+      font-size: 15px;
+      color: var(--color-text);
+      line-height: 1.7;
+    }
+
+    .scam-type-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    /* Synced notice */
+    .sync-notice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(43, 108, 176, 0.08);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+    }
+
+    .sync-notice svg {
+      flex-shrink: 0;
+    }
+
+    .sync-notice p {
+      font-size: 14px;
+      color: var(--color-secondary);
+      font-weight: 500;
+    }
+
+    /* Action buttons */
+    .summary-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      border: none;
+      width: 100%;
+    }
+
+    .action-btn-report {
+      background: var(--color-danger);
+      color: white;
+    }
+
+    .action-btn-report:hover {
+      background: #C53030;
+    }
+
+    .action-btn-done {
+      background: var(--color-success);
+      color: white;
+    }
+
+    .action-btn-done:hover {
+      background: #2F855A;
+    }
+
+    .action-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .demo-link {
+      display: block;
+      text-align: center;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-screen summary-screen">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span>9:45</span>
+      <div class="status-bar-icons">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="4" width="3" height="8" rx="1"/><rect x="4.5" y="2.5" width="3" height="9.5" rx="1"/><rect x="9" y="1" width="3" height="11" rx="1"/><rect x="13.5" y="0" width="2.5" height="12" rx="0.75"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.4C5.6 2.4 3.4 3.4 1.8 5l1.4 1.4C4.4 5.2 6.1 4.4 8 4.4s3.6.8 4.8 2l1.4-1.4C12.6 3.4 10.4 2.4 8 2.4zM8 6.4c-1.4 0-2.6.6-3.4 1.4L6 9.2c.5-.5 1.2-.8 2-.8s1.5.3 2 .8l1.4-1.4C10.6 7 9.4 6.4 8 6.4z"/><circle cx="8" cy="11" r="1.2"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="currentColor"><rect x="0" y="1" width="21" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="22" y="3.5" width="2" height="5" rx="1"/><rect x="2" y="3" width="14" height="6" rx="1" fill="#38A169"/></svg>
+      </div>
+    </div>
+
+    <!-- Success Header -->
+    <div class="summary-header fade-in">
+      <div class="summary-check">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h1>Call Completed</h1>
+      <p>Your guardian has helped you stay safe</p>
+    </div>
+
+    <div class="summary-body">
+      <!-- Call Info -->
+      <div class="call-info-card fade-in fade-in-delay-1">
+        <div class="call-info-row">
+          <span class="call-info-label">Duration</span>
+          <span class="call-info-value">3 min 24 sec</span>
+        </div>
+        <div class="call-info-row">
+          <span class="call-info-label">Date</span>
+          <span class="call-info-value">Apr 7, 2026 · 9:41 AM</span>
+        </div>
+        <div class="call-info-row">
+          <span class="call-info-label">Status</span>
+          <span class="call-info-value">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38A169" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="16 10 11 15 8 12"/></svg>
+            Scam confirmed
+          </span>
+        </div>
+      </div>
+
+      <!-- Guardian Info -->
+      <div class="guardian-mini fade-in fade-in-delay-2">
+        <div class="guardian-mini-avatar">🧑‍🦳</div>
+        <div class="guardian-mini-info">
+          <h3>Robert Chen</h3>
+          <p>Former banker · 127 calls helped</p>
+        </div>
+        <div class="guardian-mini-badge">
+          <span class="star">★</span>
+          <span class="star">★</span>
+          <span class="star">★</span>
+          <span class="star">★</span>
+          <span class="star">★</span>
+        </div>
+      </div>
+
+      <!-- AI Summary -->
+      <div class="ai-summary fade-in fade-in-delay-3">
+        <div class="ai-summary-header">
+          <span class="ai-badge">AI</span>
+          <span>Incident Summary</span>
+        </div>
+        <p>
+          Margaret received a phone call from someone claiming to be a police officer, stating that her bank account was being used for money laundering and needed to be "frozen for investigation." The caller asked her to transfer funds to a "safe account." Guardian Robert identified this as a classic <strong>impersonation scam</strong> and advised Margaret not to transfer any money. No financial loss occurred.
+        </p>
+        <div class="scam-type-tags">
+          <span class="tag tag-danger">Impersonation scam</span>
+          <span class="tag tag-warning">Phone call</span>
+          <span class="tag tag-secondary">Financial threat</span>
+        </div>
+      </div>
+
+      <!-- Sync Notice -->
+      <div class="sync-notice fade-in fade-in-delay-3">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B6CB0" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4-4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        <p>This summary has been shared with your family account</p>
+      </div>
+
+      <!-- Actions -->
+      <div class="summary-actions fade-in fade-in-delay-4">
+        <button class="action-btn action-btn-report">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          Report This Number
+        </button>
+        <a href="home.html" style="width:100%;">
+          <button class="action-btn action-btn-done">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Resolved — Thank You
+          </button>
+        </a>
+      </div>
+
+      <a href="home.html" class="demo-link">[ Demo: Back to home → ]</a>
+    </div>
+  </div>
+</body>
+</html>

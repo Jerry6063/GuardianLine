@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GuardianLine - Call History</title>
+  <link rel="stylesheet" href="../styles/global.css">
+  <style>
+    body { background: var(--color-bg); }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 32px;
+      padding: 4px 0;
+    }
+
+    .sidebar-logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sidebar-logo h2 { font-size: 18px; font-weight: 800; color: var(--color-text); }
+
+    .sidebar-section { margin-bottom: 24px; }
+
+    .sidebar-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0 16px;
+      margin-bottom: 8px;
+    }
+
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--color-border-light);
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+    }
+
+    .sidebar-user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #48BB78, #38A169);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-user-info h4 { font-size: 13px; font-weight: 600; color: var(--color-text); }
+    .sidebar-user-info p { font-size: 11px; color: var(--color-text-light); }
+
+    /* Page */
+    .page-title { font-size: 28px; font-weight: 800; color: var(--color-text); margin-bottom: 4px; }
+    .page-subtitle { font-size: 15px; color: var(--color-text-light); margin-bottom: 24px; }
+
+    /* Filters */
+    .filters-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      background: white;
+      color: var(--color-text-light);
+      border: 1.5px solid var(--color-border);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .filter-chip:hover { border-color: var(--color-secondary); color: var(--color-secondary); }
+
+    .filter-chip.active {
+      background: var(--color-secondary);
+      color: white;
+      border-color: var(--color-secondary);
+    }
+
+    /* Timeline */
+    .timeline-group { margin-bottom: 28px; }
+
+    .timeline-date {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+      padding-left: 4px;
+    }
+
+    .timeline-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .timeline-item {
+      background: white;
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition-fast);
+      cursor: pointer;
+    }
+
+    .timeline-item:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+
+    .timeline-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .timeline-info { flex: 1; min-width: 0; }
+
+    .timeline-info h4 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: 3px;
+    }
+
+    .timeline-info p {
+      font-size: 13px;
+      color: var(--color-text-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timeline-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .timeline-time { font-size: 13px; color: var(--color-text-muted); }
+
+    .timeline-details {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timeline-duration {
+      font-size: 12px;
+      color: var(--color-text-light);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Severity bar */
+    .severity-indicator {
+      width: 4px;
+      height: 40px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .severity-high { background: var(--color-danger); }
+    .severity-medium { background: var(--color-warning); }
+    .severity-low { background: var(--color-success); }
+  </style>
+</head>
+<body>
+  <div class="desktop-layout">
+    <!-- Sidebar -->
+    <nav class="desktop-sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">
+          <svg width="20" height="20" viewBox="0 0 44 44" fill="none">
+            <path d="M22 4C12 4 6 12 6 20c0 5 2 9 6 12l-2 8 8-4c1.3.4 2.6.6 4 .6 10 0 18-7 18-16.6C40 12 32 4 22 4z" fill="white" opacity="0.9"/>
+          </svg>
+        </div>
+        <h2>GuardianLine</h2>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Menu</div>
+        <a href="dashboard.html" class="desktop-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
+        </a>
+        <a href="history.html" class="desktop-nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Call History
+        </a>
+        <a href="settings.html" class="desktop-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9c.2.65.77 1.09 1.45 1.1H21a2 2 0 010 4h-.09c-.68.01-1.25.45-1.51 1.1z"/></svg>
+          Settings
+        </a>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar">👩</div>
+        <div class="sidebar-user-info">
+          <h4>Sarah Johnson</h4>
+          <p>Family Plan · Premium</p>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main -->
+    <main class="desktop-main">
+      <h1 class="page-title fade-in">Call History</h1>
+      <p class="page-subtitle fade-in">Complete record of all guardian calls for your family</p>
+
+      <!-- Filters -->
+      <div class="filters-bar fade-in fade-in-delay-1">
+        <div class="filter-chip active">All calls</div>
+        <div class="filter-chip">Mom only</div>
+        <div class="filter-chip">Dad only</div>
+        <div class="filter-chip">High risk</div>
+        <div class="filter-chip">This month</div>
+      </div>
+
+      <!-- Today -->
+      <div class="timeline-group fade-in fade-in-delay-2">
+        <div class="timeline-date">Today — April 7, 2026</div>
+        <div class="timeline-list">
+          <a href="detail.html" style="text-decoration:none;color:inherit;">
+            <div class="timeline-item">
+              <div class="severity-indicator severity-high"></div>
+              <div class="timeline-avatar" style="background:linear-gradient(135deg,#FFB088,#E85D3A);">👵</div>
+              <div class="timeline-info">
+                <h4>Margaret — Impersonation Scam</h4>
+                <p>Police impersonation, demanded fund transfer to "safe account"</p>
+              </div>
+              <div class="timeline-meta">
+                <span class="timeline-time">9:41 AM</span>
+                <div class="timeline-details">
+                  <span class="timeline-duration">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    3:24
+                  </span>
+                  <span class="tag tag-danger" style="font-size:11px;">Scam</span>
+                </div>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Yesterday -->
+      <div class="timeline-group fade-in fade-in-delay-3">
+        <div class="timeline-date">Yesterday — April 6, 2026</div>
+        <div class="timeline-list">
+          <div class="timeline-item">
+            <div class="severity-indicator severity-medium"></div>
+            <div class="timeline-avatar" style="background:linear-gradient(135deg,#FFB088,#E85D3A);">👵</div>
+            <div class="timeline-info">
+              <h4>Margaret — Suspicious SMS Link</h4>
+              <p>Package delivery text with phishing link</p>
+            </div>
+            <div class="timeline-meta">
+              <span class="timeline-time">2:15 PM</span>
+              <div class="timeline-details">
+                <span class="timeline-duration">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  2:10
+                </span>
+                <span class="tag tag-warning" style="font-size:11px;">Suspicious</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- April 5 -->
+      <div class="timeline-group fade-in fade-in-delay-4">
+        <div class="timeline-date">April 5, 2026</div>
+        <div class="timeline-list">
+          <div class="timeline-item">
+            <div class="severity-indicator severity-high"></div>
+            <div class="timeline-avatar" style="background:linear-gradient(135deg,#90CDF4,#4A90D9);">👴</div>
+            <div class="timeline-info">
+              <h4>William — Investment Scam</h4>
+              <p>Phone call about guaranteed crypto returns, high-pressure tactics</p>
+            </div>
+            <div class="timeline-meta">
+              <span class="timeline-time">10:22 AM</span>
+              <div class="timeline-details">
+                <span class="timeline-duration">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  5:47
+                </span>
+                <span class="tag tag-danger" style="font-size:11px;">Scam</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="severity-indicator severity-low"></div>
+            <div class="timeline-avatar" style="background:linear-gradient(135deg,#FFB088,#E85D3A);">👵</div>
+            <div class="timeline-info">
+              <h4>Margaret — Unknown Caller Check</h4>
+              <p>Wanted to verify a call from utility company — turned out legitimate</p>
+            </div>
+            <div class="timeline-meta">
+              <span class="timeline-time">9:03 AM</span>
+              <div class="timeline-details">
+                <span class="timeline-duration">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  1:52
+                </span>
+                <span class="tag tag-success" style="font-size:11px;">Safe</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- April 2 -->
+      <div class="timeline-group fade-in fade-in-delay-4">
+        <div class="timeline-date">April 2, 2026</div>
+        <div class="timeline-list">
+          <div class="timeline-item">
+            <div class="severity-indicator severity-medium"></div>
+            <div class="timeline-avatar" style="background:linear-gradient(135deg,#90CDF4,#4A90D9);">👴</div>
+            <div class="timeline-info">
+              <h4>William — Lottery Prize Notification</h4>
+              <p>Email claiming $50,000 lottery prize, asked for processing fee</p>
+            </div>
+            <div class="timeline-meta">
+              <span class="timeline-time">3:45 PM</span>
+              <div class="timeline-details">
+                <span class="timeline-duration">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  4:12
+                </span>
+                <span class="tag tag-warning" style="font-size:11px;">Suspicious</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="severity-indicator severity-low"></div>
+            <div class="timeline-avatar" style="background:linear-gradient(135deg,#FFB088,#E85D3A);">👵</div>
+            <div class="timeline-info">
+              <h4>Margaret — General Inquiry</h4>
+              <p>Wanted advice about giving personal info to a survey caller</p>
+            </div>
+            <div class="timeline-meta">
+              <span class="timeline-time">11:30 AM</span>
+              <div class="timeline-details">
+                <span class="timeline-duration">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  2:35
+                </span>
+                <span class="tag tag-success" style="font-size:11px;">Safe</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

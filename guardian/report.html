@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>GuardianLine - Incident Report</title>
+  <link rel="stylesheet" href="../styles/global.css">
+  <style>
+    body { background: var(--color-bg); }
+
+    .report-screen {
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      background: linear-gradient(180deg, #F0F4FF 0%, #E8EEFF 100%);
+      padding-bottom: calc(32px + var(--safe-bottom));
+    }
+
+    .report-header {
+      padding: 20px 20px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .report-header-back {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .report-header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--color-text);
+    }
+
+    .report-body {
+      padding: 0 20px;
+    }
+
+    /* Call summary mini */
+    .call-mini {
+      background: white;
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .call-mini-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FFB088, #E85D3A);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .call-mini-info h4 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .call-mini-info p {
+      font-size: 13px;
+      color: var(--color-text-light);
+    }
+
+    .call-mini-duration {
+      margin-left: auto;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text-light);
+    }
+
+    /* Form sections */
+    .form-section {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .form-sublabel {
+      font-size: 13px;
+      color: var(--color-text-light);
+      font-weight: 400;
+    }
+
+    /* Tag selector */
+    .tag-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-option {
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      background: white;
+      color: var(--color-text);
+      border: 2px solid var(--color-border);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .tag-option:hover {
+      border-color: var(--color-secondary-light);
+    }
+
+    .tag-option.selected {
+      background: var(--color-secondary);
+      color: white;
+      border-color: var(--color-secondary);
+    }
+
+    /* Severity */
+    .severity-options {
+      display: flex;
+      gap: 10px;
+    }
+
+    .severity-option {
+      flex: 1;
+      padding: 14px 8px;
+      border-radius: 14px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      background: white;
+      border: 2px solid var(--color-border);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .severity-option .icon {
+      font-size: 24px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .severity-option:hover {
+      border-color: var(--color-text-muted);
+    }
+
+    .severity-option.selected-low {
+      border-color: var(--color-success);
+      background: rgba(56, 161, 105, 0.06);
+      color: var(--color-success);
+    }
+
+    .severity-option.selected-med {
+      border-color: var(--color-warning);
+      background: rgba(214, 158, 46, 0.06);
+      color: var(--color-warning);
+    }
+
+    .severity-option.selected-high {
+      border-color: var(--color-danger);
+      background: rgba(229, 62, 62, 0.06);
+      color: var(--color-danger);
+    }
+
+    /* Textarea */
+    .form-textarea {
+      width: 100%;
+      min-height: 100px;
+      border: 2px solid var(--color-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-family: var(--font-family);
+      font-size: 15px;
+      color: var(--color-text);
+      background: white;
+      resize: vertical;
+      transition: border-color var(--transition-fast);
+      line-height: 1.5;
+    }
+
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--color-secondary);
+    }
+
+    .form-textarea::placeholder {
+      color: var(--color-text-muted);
+    }
+
+    /* Police report toggle */
+    .police-toggle {
+      background: white;
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .police-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .police-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(229, 62, 62, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .police-toggle-left h4 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .police-toggle-left p {
+      font-size: 12px;
+      color: var(--color-text-light);
+    }
+
+    /* Submit */
+    .report-actions {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .submit-btn-primary {
+      background: var(--color-secondary);
+      color: white;
+    }
+
+    .submit-btn-primary:hover {
+      background: #245a94;
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .submit-btn-secondary {
+      background: white;
+      color: var(--color-text-light);
+      border: 2px solid var(--color-border);
+    }
+
+    .demo-link {
+      display: block;
+      text-align: center;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-screen report-screen">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span>9:45</span>
+      <div class="status-bar-icons">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="4" width="3" height="8" rx="1"/><rect x="4.5" y="2.5" width="3" height="9.5" rx="1"/><rect x="9" y="1" width="3" height="11" rx="1"/><rect x="13.5" y="0" width="2.5" height="12" rx="0.75"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.4C5.6 2.4 3.4 3.4 1.8 5l1.4 1.4C4.4 5.2 6.1 4.4 8 4.4s3.6.8 4.8 2l1.4-1.4C12.6 3.4 10.4 2.4 8 2.4zM8 6.4c-1.4 0-2.6.6-3.4 1.4L6 9.2c.5-.5 1.2-.8 2-.8s1.5.3 2 .8l1.4-1.4C10.6 7 9.4 6.4 8 6.4z"/><circle cx="8" cy="11" r="1.2"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="currentColor"><rect x="0" y="1" width="21" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="22" y="3.5" width="2" height="5" rx="1"/><rect x="2" y="3" width="14" height="6" rx="1" fill="#38A169"/></svg>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="report-header fade-in">
+      <a href="call.html" class="report-header-back">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-text)" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </a>
+      <h1>Incident Report</h1>
+    </div>
+
+    <div class="report-body">
+      <!-- Call Mini Summary -->
+      <div class="call-mini fade-in fade-in-delay-1">
+        <div class="call-mini-avatar">👵</div>
+        <div class="call-mini-info">
+          <h4>Margaret W.</h4>
+          <p>Apr 7, 2026 · 9:41 AM</p>
+        </div>
+        <div class="call-mini-duration">3:24</div>
+      </div>
+
+      <!-- Scam Type -->
+      <div class="form-section fade-in fade-in-delay-2">
+        <label class="form-label">
+          Scam Type
+          <span class="form-sublabel">&nbsp;(select all that apply)</span>
+        </label>
+        <div class="tag-options">
+          <div class="tag-option selected">Impersonation</div>
+          <div class="tag-option">Phishing</div>
+          <div class="tag-option selected">Financial threat</div>
+          <div class="tag-option">Romance scam</div>
+          <div class="tag-option">Tech support</div>
+          <div class="tag-option">Investment</div>
+          <div class="tag-option">Lottery / Prize</div>
+          <div class="tag-option">Other</div>
+        </div>
+      </div>
+
+      <!-- Severity -->
+      <div class="form-section fade-in fade-in-delay-2">
+        <label class="form-label">Severity Assessment</label>
+        <div class="severity-options">
+          <div class="severity-option">
+            <span class="icon">🟢</span>
+            Low
+          </div>
+          <div class="severity-option">
+            <span class="icon">🟡</span>
+            Medium
+          </div>
+          <div class="severity-option selected-high">
+            <span class="icon">🔴</span>
+            High
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="form-section fade-in fade-in-delay-3">
+        <label class="form-label">Notes</label>
+        <textarea class="form-textarea" placeholder="Describe the situation and your advice to the senior...">Caller impersonated a police officer, claimed Margaret's bank account was used for money laundering. Asked her to transfer funds to a "safe account." Advised Margaret this is a confirmed scam — real police never ask for money transfers. No financial loss.</textarea>
+      </div>
+
+      <!-- Police Report -->
+      <div class="form-section fade-in fade-in-delay-3">
+        <label class="form-label">Report to Authorities</label>
+        <div class="police-toggle">
+          <div class="police-toggle-left">
+            <div class="police-icon">🚨</div>
+            <div>
+              <h4>Recommend police report</h4>
+              <p>Flag for law enforcement review</p>
+            </div>
+          </div>
+          <div class="toggle active"></div>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div class="report-actions fade-in fade-in-delay-4">
+        <a href="home.html">
+          <button class="submit-btn submit-btn-primary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Submit Report
+          </button>
+        </a>
+        <a href="home.html">
+          <button class="submit-btn submit-btn-secondary">Skip for Now</button>
+        </a>
+      </div>
+
+      <a href="home.html" class="demo-link">[ Demo: Back to guardian home → ]</a>
+    </div>
+  </div>
+</body>
+</html>
